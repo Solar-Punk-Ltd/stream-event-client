@@ -4,6 +4,10 @@ My Swarm is the panel where a viewer says who they are in the chat and which Swa
 page says what the panel holds, how a source is added and checked, and what the browser keeps of it. A developer
 changing a source type or a check starts here.
 
+This build has Swarm ID off ([Swarm ID](swarm-id.md)): My Swarm offers no Sign in with Swarm ID and no Chat stamp group,
+and its beta note names only the sources. Where Swarm ID is offered, a build with it on, the note names Swarm ID too and
+the rest of this page holds as written.
+
 The Swarm access list, Use for and Sign in with Swarm ID are experimental, offered beside the defaults. The
 [README](../README.md#experimental-your-own-way-into-swarm-and-swarm-id) says what they are for. A deployment with
 [`experimental` false](configuration.md#the-experimental-switch) turns them off, and My Swarm then holds only the ID.

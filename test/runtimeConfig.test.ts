@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import {
   chatSiteOrigins,
@@ -16,6 +16,9 @@ import {
   swarmIdUrl,
   weeb3Bootnodes,
 } from '../src/config/runtimeConfig';
+
+// The Swarm ID setting is checked as a build with Swarm ID on reads it. test/connect/swarmIdOff.test.tsx checks it off.
+vi.mock('../src/config/swarmIdSwitch', () => ({ SWARM_ID_ON: true }));
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 

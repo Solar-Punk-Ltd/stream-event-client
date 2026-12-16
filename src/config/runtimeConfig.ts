@@ -3,6 +3,7 @@ import { z } from 'zod';
 // Imported by its file name, so Node reads this schema without the bundler, as the deployment's own tests do.
 import { DEFAULT_THEME, THEME_NAMES, type ThemeName } from '../design/themeNames.ts';
 import { GATEWAY_KINDS } from '../swarm/providerKinds.ts';
+import { SWARM_ID_ON } from './swarmIdSwitch.ts';
 
 /**
  * Served beside the page, so one build serves every deployment and a setting changes without a
@@ -139,7 +140,8 @@ const ORIGIN = /^https?:\/\/[A-Za-z0-9.-]+(:[0-9]{1,5})?$/;
 /**
  * The Swarm ID site a viewer signs in to the chat with. Its library builds the frame's address from this and checks
  * every answer's origin against it, so it is an origin with nothing after it. The page's policy must allow it as a
- * frame, which the image does from its SWARM_ID_URL setting.
+ * frame, which the image does from its SWARM_ID_URL setting. While this build has Swarm ID off (`SWARM_ID_ON`), a
+ * config that names one still loads, and the page and the image ignore it.
  */
 const swarmIdSchema = z.object({
   url: filledIn.refine((value) => ORIGIN.test(value), {
@@ -223,8 +225,9 @@ const runtimeConfigSchema = z
     /** Whether a viewer logged in to the chat may switch the look between the build's themes. On unless set. */
     themeSwitcher: z.boolean({ message: 'must be true or false' }).optional(),
     /**
-     * Whether a viewer is offered the experimental parts: Swarm ID, and choosing the sources the page reads Swarm
-     * through. On unless set. Off, the page reads every part from the default gateway and chats as a guest.
+     * Whether a viewer is offered the experimental parts: choosing the sources the page reads Swarm through, and Swarm
+     * ID where this build has it on (`SWARM_ID_ON`). On unless set. Off, the page reads every part from the default
+     * gateway and chats as a guest.
      */
     experimental: z.boolean({ message: 'must be true or false' }).optional(),
     /** One Bee gateway, read as the only gateway offered and the default. `providers` is the other way to name them. */
@@ -270,7 +273,7 @@ export function themeSwitcherEnabled(config: RuntimeConfig): boolean {
   return config.themeSwitcher ?? true;
 }
 
-/** Whether this deployment offers Swarm ID and the viewer's own choice of sources. */
+/** Whether this deployment offers the viewer's own choice of sources, and Swarm ID where this build has it on. */
 export function experimentalEnabled(config: RuntimeConfig): boolean {
   return config.experimental ?? true;
 }
@@ -288,11 +291,13 @@ export function chatSiteOrigins(config: RuntimeConfig): readonly string[] {
 }
 
 /**
- * The Swarm ID site to offer sign-in with, or null when there is none, no chat for it to sign in to, or the deployment
- * turned the experimental parts off.
+ * The Swarm ID site to offer sign-in with, or null when this build has Swarm ID off (`SWARM_ID_ON`), the deployment
+ * names none, it has no chat for Swarm ID to sign in to, or it turned the experimental parts off.
  */
 export function swarmIdUrl(config: RuntimeConfig): string | null {
-  return enabledChat(config) && config.swarmId && experimentalEnabled(config) ? config.swarmId.url : null;
+  return SWARM_ID_ON && enabledChat(config) && config.swarmId && experimentalEnabled(config)
+    ? config.swarmId.url
+    : null;
 }
 
 /** The endpoint to read ENS names through, or null when there is none or no chat to show them in. */

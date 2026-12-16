@@ -24,7 +24,8 @@
 #                 In proxy mode /bee also lets that one site read it, since the frame reads this site's content through
 #                 /bee from its own origin. A chat read endpoint on another host has to allow that site itself.
 #                 The page's font files let that one site fetch them too, since Swarm ID's button frame draws its label
-#                 in the page's own typeface and loads the file from its own origin.
+#                 in the page's own typeface and loads the file from its own origin. Read only while this build has
+#                 Swarm ID on, SWARM_ID_ON below; off, it is ignored.
 set -eu
 
 OUT_DIR="${STREAM_CLIENT_NGINX_DIR:-/etc/nginx/stream-event-client}"
@@ -73,9 +74,16 @@ for setting in CHAT_READ_URL CHAT_WRITE_URL; do
   fi
 done
 
+# Whether this build offers Swarm ID, the same switch as SWARM_ID_ON in src/config/swarmIdSwitch.ts, which
+# test/image.test.ts keeps equal. Off, SWARM_ID_URL is not read: the policy frames no Swarm ID site, and neither /bee nor
+# the font files let another site read them.
+SWARM_ID_ON=false
+
 SWARM_ID_DIRECTIVE=""
 SWARM_ID=""
-if [ -n "${SWARM_ID_URL:-}" ]; then
+if [ "$SWARM_ID_ON" != true ] && [ -n "${SWARM_ID_URL:-}" ]; then
+  echo "stream-event-client: SWARM_ID_URL is ignored, since this build has Swarm ID off"
+elif [ -n "${SWARM_ID_URL:-}" ]; then
   # In lower case, because a browser sends the Swarm ID frame's Origin so, and Access-Control-Allow-Origin is compared
   # with it exactly. The scheme and the host name no case, so config.json's swarmId.url may keep its own spelling.
   SWARM_ID="$(origin_of SWARM_ID_URL "$SWARM_ID_URL")"

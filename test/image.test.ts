@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,10 +19,21 @@ interface Start {
   fonts: string;
 }
 
-/** Runs the image's start-up script with only the given settings, writing into a folder of its own. */
-function start(settings: Record<string, string>): Start {
+/** The start-up script's own Swarm ID switch, the one line that sets it. */
+const SWITCH_LINE = /^SWARM_ID_ON=(true|false)$/m;
+
+/**
+ * Runs the image's start-up script with only the given settings, writing into a folder of its own. With `swarmIdOn` it
+ * runs a copy whose switch is turned on, so the parts Swarm ID needs are checked whatever this build's switch says.
+ */
+function start(settings: Record<string, string>, { swarmIdOn = false } = {}): Start {
   const dir = mkdtempSync(join(tmpdir(), 'image-start-'));
-  const result = spawnSync('sh', [START_SCRIPT], {
+  let script = START_SCRIPT;
+  if (swarmIdOn) {
+    script = join(dir, 'start-with-swarm-id.sh');
+    writeFileSync(script, readFileSync(START_SCRIPT, 'utf8').replace(SWITCH_LINE, 'SWARM_ID_ON=true'));
+  }
+  const result = spawnSync('sh', [script], {
     encoding: 'utf8',
     env: { PATH: process.env.PATH, STREAM_CLIENT_NGINX_DIR: dir, ...settings },
   });
@@ -173,9 +184,11 @@ describe('the image start-up script', () => {
     expect(policy(started.headers)).toBe(BASE_POLICY);
   });
 
-  describe('SWARM_ID_URL, the Swarm ID site config.json names as swarmId.url', () => {
+  describe('SWARM_ID_URL, the Swarm ID site config.json names as swarmId.url, with Swarm ID on', () => {
+    const startOn = (settings: Record<string, string>) => start(settings, { swarmIdOn: true });
+
     it('lets the page frame that one site and nothing else, and adds it to no other directive', () => {
-      const started = start({
+      const started = startOn({
         BEE_GATEWAY_URL: 'https://gateway.example.com',
         SWARM_ID_URL: 'https://id.example.com/',
       });
@@ -189,12 +202,12 @@ describe('the image start-up script', () => {
     });
 
     it('keeps exactly the policy it had before when it is not set', () => {
-      const csp = policy(start({ BEE_GATEWAY_URL: 'https://gateway.example.com' }).headers);
+      const csp = policy(startOn({ BEE_GATEWAY_URL: 'https://gateway.example.com' }).headers);
       expect(csp).not.toContain('frame-src');
     });
 
     it("lets that one site read /bee from its frame, for GET and its preflight alone, with the gateway's own CORS headers replaced", () => {
-      const started = start({
+      const started = startOn({
         BEE_GATEWAY_URL: 'https://gateway.example.com',
         SWARM_ID_URL: 'https://id.example.com/',
       });
@@ -220,7 +233,7 @@ describe('the image start-up script', () => {
 
     it("lets that one site, and no other, fetch the page's font files, which Swarm ID's button loads in its frame", () => {
       for (const mode of ['proxy', 'direct']) {
-        const started = start({
+        const started = startOn({
           GATEWAY_MODE: mode,
           BEE_GATEWAY_URL: 'https://gateway.example.com',
           SWARM_ID_URL: 'https://id.example.com/',
@@ -233,7 +246,7 @@ describe('the image start-up script', () => {
     });
 
     it('names the site in lower case wherever it lets it read, since a browser sends its Origin so', () => {
-      const started = start({
+      const started = startOn({
         BEE_GATEWAY_URL: 'https://gateway.example.com',
         SWARM_ID_URL: 'https://ID.Example.com:8443/',
       });
@@ -245,21 +258,54 @@ describe('the image start-up script', () => {
     });
 
     it('adds no CORS header to the font files when it is not set', () => {
-      const started = start({ BEE_GATEWAY_URL: 'https://gateway.example.com' });
+      const started = startOn({ BEE_GATEWAY_URL: 'https://gateway.example.com' });
       expect(started.status).toBe(0);
       expect(started.fonts).not.toContain('Access-Control');
       expect(started.fonts).not.toMatch(/^\s*add_header/m);
     });
 
     it('adds no CORS header to /bee when it is not set, and has no /bee to add one to in direct mode', () => {
-      expect(start({ BEE_GATEWAY_URL: 'https://gateway.example.com' }).gateway).not.toContain('Access-Control');
-      const direct = start({
+      expect(startOn({ BEE_GATEWAY_URL: 'https://gateway.example.com' }).gateway).not.toContain('Access-Control');
+      const direct = startOn({
         GATEWAY_MODE: 'direct',
         BEE_GATEWAY_URL: 'https://gateway.example.com',
         SWARM_ID_URL: 'https://id.example.com',
       });
       expect(direct.gateway).not.toContain('Access-Control');
       expect(direct.gateway).toContain('return 404;');
+    });
+  });
+
+  describe('SWARM_ID_URL, with Swarm ID off in this build', () => {
+    it("is switched by one line, the same as the page's own switch", async () => {
+      const { SWARM_ID_ON } = await import('../src/config/swarmIdSwitch');
+      const lines = readFileSync(START_SCRIPT, 'utf8').match(new RegExp(SWITCH_LINE.source, 'gm')) ?? [];
+      expect(lines).toEqual([`SWARM_ID_ON=${SWARM_ID_ON}`]);
+    });
+
+    it('is ignored: the policy frames no site, and neither /bee nor the font files let another site read them', () => {
+      for (const mode of ['proxy', 'direct']) {
+        const started = start({
+          GATEWAY_MODE: mode,
+          BEE_GATEWAY_URL: 'https://gateway.example.com',
+          SWARM_ID_URL: 'https://id.example.com/',
+        });
+        expect(started.status, mode).toBe(0);
+        expect(policy(started.headers), mode).not.toContain('frame-src');
+        expect(started.headers, mode).not.toContain('id.example.com');
+        expect(started.gateway, mode).not.toContain('Access-Control');
+        expect(started.fonts, mode).not.toMatch(/^\s*add_header/m);
+        expect(started.stdout, mode).not.toContain('Swarm ID https');
+      }
+    });
+
+    it('is not read, so a value the image would refuse with Swarm ID on stops nothing', () => {
+      const started = start({
+        BEE_GATEWAY_URL: 'https://gateway.example.com',
+        SWARM_ID_URL: 'https://id.example.com/x',
+      });
+      expect(started.status).toBe(0);
+      expect(policy(started.headers)).toBe(BASE_POLICY);
     });
   });
 
@@ -307,7 +353,7 @@ describe('the image start-up script', () => {
       'SWARM_ID_URL must be one',
     ],
   ])('refuses to start on %j', (settings, reason) => {
-    const started = start(settings);
+    const started = start(settings, { swarmIdOn: 'SWARM_ID_URL' in settings });
     expect(started.status).not.toBe(0);
     expect(started.stderr).toContain(reason);
   });

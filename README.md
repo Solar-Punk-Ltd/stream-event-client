@@ -34,6 +34,10 @@ The Swarm words these docs use, feed, stamp, gateway, part and the rest, are exp
 
 ## Experimental: your own way into Swarm, and Swarm ID
 
+This build has Swarm ID off, whatever a deployment's config names ([Swarm ID](docs/swarm-id.md)): every viewer chats
+as a guest, the event pays for every message, and a message sent signed in with Swarm ID shows as a guest's. Its code
+stays in the build, behind one switch, `SWARM_ID_ON` in `src/config/swarmIdSwitch.ts`.
+
 Two parts of this viewer are experiments, offered beside the defaults. A viewer who never opens them watches and chats
 like anyone else: through the event's gateway, as a guest with a display name.
 

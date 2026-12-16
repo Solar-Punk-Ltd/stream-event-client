@@ -13,6 +13,10 @@ import { after, before, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
+/** Whether the image's start-up script has Swarm ID on, the switch the page keeps too. Off, it ignores SWARM_ID_URL. */
+const SWARM_ID_ON = /^SWARM_ID_ON=true$/m.test(
+  readFileSync(join(ROOT, 'deploy/nginx/40-gateway-and-policy.sh'), 'utf8'),
+);
 const IMAGE = 'stream-event-client:test-docker';
 const LABEL = 'stream-event-client-image-test';
 const NETWORK = 'stream-event-client-image-test';
@@ -196,7 +200,25 @@ void it('passes nginx -t in proxy mode with SWARM_ID_URL set', () => {
   assert.equal(result.status, 0, `nginx -t with SWARM_ID_URL:\n${result.stdout}\n${result.stderr}`);
 });
 
-void describe('proxy mode with SWARM_ID_URL', () => {
+void describe('proxy mode with SWARM_ID_URL, with Swarm ID off in this build', { skip: SWARM_ID_ON }, () => {
+  let base;
+  before(async () => {
+    base = startContainer('image-test-swarm-id-off', { BEE_GATEWAY_URL: GATEWAY, SWARM_ID_URL: SWARM_ID });
+    await waitForServer(base, 'image-test-swarm-id-off');
+  });
+
+  void it('ignores the setting: the policy frames no site, and neither /bee nor the font files let it read them', async () => {
+    const read = await get(`${base}/bee/health`, { headers: { Origin: SWARM_ID } });
+    assert.equal(read.status, 502);
+    assert.equal(read.headers.get('access-control-allow-origin'), null);
+    const font = await get(`${base}/${await aFontFile(base)}`, { headers: { Origin: SWARM_ID } });
+    assert.equal(font.status, 200);
+    assert.equal(font.headers.get('access-control-allow-origin'), null);
+    assert.doesNotMatch(policyOf(font), /frame-src/);
+  });
+});
+
+void describe('proxy mode with SWARM_ID_URL, with Swarm ID on', { skip: !SWARM_ID_ON }, () => {
   let base;
   before(async () => {
     base = startContainer('image-test-swarm-id', { BEE_GATEWAY_URL: GATEWAY, SWARM_ID_URL: SWARM_ID });

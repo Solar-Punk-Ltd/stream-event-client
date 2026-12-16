@@ -1,6 +1,7 @@
 import { expect, type BrowserContext, type Locator, type Page, type Route } from '@playwright/test';
 import { DEFAULT_NOTE_SLOT_MS, noteAddress, noteSlotOf } from '@solarpunkltd/swarm-chat-js';
 
+import { SWARM_ID_ON } from '../src/config/swarmIdSwitch';
 import { shortAddress } from '../src/shared/components/Address/addressText';
 
 import { PREVIEW_ORIGIN, type Published, SMOKE_MESSAGE, SMOKE_USER } from './recording';
@@ -168,7 +169,9 @@ async function badgesAndDetails(chat: Locator, published: Published): Promise<vo
     'pointer',
   );
 
-  await swarmId.getByRole('button', { name: 'Swarm ID, show details', exact: true }).click();
+  // A message its sender sent signed in with Swarm ID shows as a guest's in a build with Swarm ID off.
+  const badge = SWARM_ID_ON ? 'Swarm ID, show details' : 'Guest, show details';
+  await swarmId.getByRole('button', { name: badge, exact: true }).click();
   const details = swarmId.getByRole('region', { name: 'Details for this message', exact: true });
   await expect(details, 'the badge opens the details').toBeVisible();
   await chat.page().mouse.move(0, 0);
@@ -177,9 +180,13 @@ async function badgesAndDetails(chat: Locator, published: Published): Promise<vo
       message: "a click on the badge does not keep the message's actions once the pointer leaves",
     })
     .toBe('0');
-  await expect(details).toContainText('Swarm ID');
-  await details.getByRole('button', { name: shortAddress(published.chat.swarmId.account), exact: true }).click();
-  await expect(details, 'the account expands to its full address').toContainText(published.chat.swarmId.account);
+  if (SWARM_ID_ON) {
+    await expect(details).toContainText('Swarm ID');
+    await details.getByRole('button', { name: shortAddress(published.chat.swarmId.account), exact: true }).click();
+    await expect(details, 'the account expands to its full address').toContainText(published.chat.swarmId.account);
+  } else {
+    await expect(details, "a guest's details name no Swarm ID account").not.toContainText('Swarm ID');
+  }
   await expect(details).toContainText('Event gateway');
   await details.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(details, 'the details close').toHaveCount(0);

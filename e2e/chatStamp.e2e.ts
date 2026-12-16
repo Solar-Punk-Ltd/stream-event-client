@@ -21,6 +21,11 @@ import {
   RECORDED_DIR,
   RecordingFile,
 } from './recording';
+import { SWARM_ID_ON } from '../src/config/swarmIdSwitch';
+
+// Every test here signs in with Swarm ID or pays with the viewer's own stamp, which this build offers only with Swarm
+// ID on. test/connect/swarmIdOff.test.tsx checks that a page with it off offers neither.
+test.skip(!SWARM_ID_ON, 'Swarm ID is off in this build (src/config/swarmIdSwitch.ts)');
 
 /**
  * Signing in with Swarm ID through its own button, and sending chat messages on the viewer's own stamp, against the

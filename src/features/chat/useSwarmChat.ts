@@ -13,6 +13,8 @@ import {
   SwarmChat,
 } from '@solarpunkltd/swarm-chat-js';
 
+import { SWARM_ID_ON } from '@/config/swarmIdSwitch';
+
 import { type ChatReads, chatParts, type ChatPartsForPage } from './chatParts';
 import { draftProblem } from './draftCheck';
 import { groupReactions, type ReactionsByMessage } from './reactions';
@@ -318,8 +320,11 @@ export function useSwarmChat(
               return;
             }
             if (verdict.ok) {
+              // With Swarm ID off in this build, a message signed in with it shows as a guest's: its signature is
+              // checked as every message's is, and its identity is not kept.
+              const identity = SWARM_ID_ON ? verdict.identity : null;
               setMessages((previous) =>
-                mergeMessage(previous, checkedMessage(data, verdict.message, verdict.identity), delivery),
+                mergeMessage(previous, checkedMessage(data, verdict.message, identity), delivery),
               );
               return;
             }

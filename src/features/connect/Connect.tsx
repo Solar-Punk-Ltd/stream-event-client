@@ -40,7 +40,7 @@ export function Connect() {
   const app = useAppContext();
   const { chat, experimental, sources, routing, parts, catalogFeed } = app;
   const { isOpen, open, close } = useConnect();
-  const { session, swarmIdSession, logout } = useChatUser();
+  const { session, swarmId, swarmIdSession, logout } = useChatUser();
   const [view, setView] = useState<View>(MENU);
   // Closing stops the node in this browser a viewer is adding, so Connect asks first rather than stop it unseen.
   const [isConfirmingClose, setIsConfirmingClose] = useState(false);
@@ -142,7 +142,8 @@ export function Connect() {
                     <IdSection onLeave={() => showView({ kind: 'leave' })} experimental={experimental} />
                   </section>
                 )}
-                {experimental && chatsAs && <ChatStampSection />}
+                {/* Only Swarm ID stamps a message with the viewer's own stamp, so with none offered the gateway pays. */}
+                {experimental && chatsAs && swarmId && <ChatStampSection />}
                 {experimental && (
                   <>
                     <section className="connect-group" aria-label="Swarm access">

@@ -1,5 +1,13 @@
 # Swarm ID
 
+**This build has Swarm ID off.** `SWARM_ID_ON` in `src/config/swarmIdSwitch.ts` is false, and so is the same switch
+in the image's start-up script, which `test/image.test.ts` keeps equal to it. Whatever a deployment's `config.json`
+names, the page offers no sign-in, opens no Swarm ID frame and never loads the Swarm ID library, nobody pays with a
+stamp of their own, and a message sent signed in with Swarm ID shows as a guest's, with no Swarm ID badge, account
+line or ENS name. A `config.json` with `swarmId.url` still loads, and the image ignores `SWARM_ID_URL`. The code stays
+in the build and its unit tests run with the switch on. The rest of this page describes Swarm ID as it works with the
+switch on.
+
 Swarm ID lets a viewer sign in and chat under an account of their own instead of as a guest. It is a separate site that
 holds a person's accounts and gives each site they sign in to a chat key for one of them. This page says how the
 viewer signs a person in with it, what a reader sees, and what a deployment and the Swarm ID site need for it.

@@ -14,7 +14,9 @@ character such as a right-to-left override. The zero width joiner and non-joiner
 Persian or Indic names need them. A name ending in .eth, in any case or with lookalike letters or dots such as the
 fullwidth ones, is refused with "Names ending in .eth are kept for ENS names.", since only a verified ENS name shows as
 one. There is no password, wallet or account. A deployment that names a Swarm ID site in `swarmId.url` also offers
-signing in with Swarm ID, described in [Swarm ID](swarm-id.md).
+signing in with Swarm ID, described in [Swarm ID](swarm-id.md), in a build with Swarm ID on. This build has it off, so
+every viewer chats as a guest, the gateway pays for every message, and a message sent signed in with Swarm ID passes
+the check below as every message does and shows as a guest's, with the Guest badge and no account line or ENS name.
 
 A viewer can send a message, react with an emoji, reply in a thread, load older messages, and retry a message that did
 not send.
