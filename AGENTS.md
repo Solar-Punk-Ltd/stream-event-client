@@ -18,6 +18,9 @@ The README says what is built.
   own stamp. On their own stamp, Swarm ID stamps each message in its hidden frame, and the page sends
   it through the viewer's Bee node or Weeb3. The page never holds a stamp key or buys a stamp. It only
   carries the finished stamp to the node.
+- Swarm ID and the own stamp are in the code and off in this build: `SWARM_ID_ON` in
+  `src/config/swarmIdSwitch.ts`, with the same switch in the image's start-up script, kept equal by
+  `test/image.test.ts`.
 - In: a theme switcher for viewers logged in to the chat. A deployment picks its theme with `theme` in
   `config.json`, which decides the logo and the words. A viewer's switch changes only the colours and
   typefaces, and `themeSwitcher` turns it off.

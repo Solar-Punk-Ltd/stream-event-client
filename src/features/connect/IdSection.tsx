@@ -23,14 +23,14 @@ interface IdSectionProps {
  * it. Chatting: the name with its badge, signing out or leaving, and the theme switcher where the deployment allows it.
  */
 export function IdSection({ onLeave, experimental }: IdSectionProps) {
-  const { session } = useChatUser();
+  const { session, swarmId } = useChatUser();
   const { canSwitch } = useThemeChoice();
 
   if (session === null) {
     return (
       <>
         <GuestForm />
-        {experimental && <BetaIntro />}
+        {experimental && <BetaIntro withSwarmId={swarmId !== null} />}
         <SwarmIdOffer />
       </>
     );
@@ -99,19 +99,27 @@ function GuestForm() {
   );
 }
 
-/** Above Swarm ID and the sources: the settings below it are a beta test, and a guest with the defaults needs none of them. */
-function BetaIntro() {
+/**
+ * Above Swarm ID and the sources: the settings below it are a beta test, and a guest with the defaults needs none of
+ * them. It names Swarm ID only where the page offers it.
+ */
+function BetaIntro({ withSwarmId }: { withSwarmId: boolean }) {
   return (
     <div className="connect-beta">
-      <p className="connect-beta-title">Beta: Swarm ID and your own way into Swarm</p>
-      <p className="connect-hint">
-        Want to help us test Swarm ID and choosing how you reach the Swarm network? The settings below are for you.
+      <p className="connect-beta-title">
+        {withSwarmId ? 'Beta: Swarm ID and your own way into Swarm' : 'Beta: your own way into Swarm'}
       </p>
       <p className="connect-hint">
-        This part is an experiment. You sign in with an identity you hold yourself, and you pick where the stream and
+        {withSwarmId ? 'Want to help us test Swarm ID and choosing' : 'Want to help us test choosing'} how you reach the
+        Swarm network? The settings below are for you.
+      </p>
+      <p className="connect-hint">
+        This part is an experiment.{' '}
+        {withSwarmId ? 'You sign in with an identity you hold yourself, and you pick' : 'You pick'} where the stream and
         the chat come from: the event&apos;s gateway, your own Bee node, or Weeb3, a Swarm node running in this tab.
-        Every try helps build apps that run fully on Swarm and give you back control of your identity and your access.
-        We are thankful for any feedback, so please share it in the chat.
+        Every try helps build apps that run fully on Swarm and give you back control of{' '}
+        {withSwarmId ? 'your identity and your access' : 'your access'}. We are thankful for any feedback, so please
+        share it in the chat.
       </p>
     </div>
   );

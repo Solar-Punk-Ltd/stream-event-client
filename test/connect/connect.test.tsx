@@ -123,13 +123,24 @@ describe('My Swarm', () => {
     expect(dialog()?.textContent?.split('Ada')).toHaveLength(2);
   });
 
-  it('asks a guest for a name with advice under it, then a beta note before Swarm ID', async () => {
+  it('asks a guest for a name with advice under it, then a beta note for the sources', async () => {
     await openConnect();
     const id = section('ID')!;
 
     expect(id.textContent).toContain('For the smoothest experience, go with the defaults and a simple name.');
-    expect(id.querySelector('.connect-beta')?.textContent).toContain('Beta: Swarm ID and your own way into Swarm');
+    expect(id.querySelector('.connect-beta')?.textContent).toContain('Beta: your own way into Swarm');
     expect(button('Chat as guest').classList.contains('connect-small')).toBe(false);
+  });
+
+  it('names Swarm ID in the beta note where the page offers it', async () => {
+    mounted = connectPage({ swarmId: await fakeSwarmId() });
+    await settle();
+    click(button('My Swarm'));
+    await settle();
+
+    expect(section('ID')?.querySelector('.connect-beta')?.textContent).toContain(
+      'Beta: Swarm ID and your own way into Swarm',
+    );
   });
 
   it('has no ID on a site with no chat', async () => {

@@ -31,6 +31,11 @@ The page itself fetches it with `cache: 'no-store'`. The image does both, see [t
 Unknown keys are ignored, the rest of a `weeb3` block among them. The one key refused by name is `chat.beeUrl`,
 [below](#the-chat-block). The fields in this table are the whole of what the page reads.
 
+This build has Swarm ID off ([Swarm ID](swarm-id.md)). A `config.json` with `swarmId.url` still loads, and the page
+offers no sign-in whatever it names. `ensRpcUrl` is read and looks nothing up, since the page shows no sender as signed
+in with Swarm ID and so no ENS name. `chat.siteOrigins` still names the other sites whose messages the check accepts,
+and a message from one of them signed in with Swarm ID shows as a guest's.
+
 ## The chat block
 
 With `enabled` true every field but `chat.siteOrigins` must be filled in, and the page refuses to start otherwise. With

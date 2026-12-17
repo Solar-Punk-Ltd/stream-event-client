@@ -1,5 +1,9 @@
 # Who pays for a message
 
+**This build has Swarm ID off** ([Swarm ID](swarm-id.md)), so the event's chat write gateway pays for every message:
+My Swarm has no Chat stamp group, and nobody pays with a stamp of their own. A message sent earlier with its own stamp
+still shows as one. The parts of this page on the viewer's own stamp describe them with Swarm ID on.
+
 Every chunk written to Swarm has to be paid for with a postage stamp, a prepaid allowance that pays the network to
 store it, and a chat message is a chunk. The event normally pays, because a viewer who only wants to chat should not have
 to buy a stamp first, so the event's chat write gateway stamps every message. This page says how that works and how a

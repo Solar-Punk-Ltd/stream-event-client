@@ -34,6 +34,11 @@ A setting that is missing or malformed stops the container at start, and its log
 one origin on one line, a scheme, a host and an optional port, with no path. A setting the script does not know, such
 as `BEE_NODES` or `WEEB3`, is ignored, because the policy below allows every type of source on every deployment.
 
+This build has Swarm ID off ([Swarm ID](swarm-id.md)), and `SWARM_ID_ON=false` in the start-up script says the same.
+`SWARM_ID_URL` is then not read: the policy frames no Swarm ID site, neither `/bee` nor the font files let another site
+read them, a value that is not an origin stops nothing, and the log says the setting is ignored. What this page says of
+`SWARM_ID_URL` holds with the switch on.
+
 ## What the page may reach
 
 The policy is the same on every deployment, because the page decides which sources it offers:

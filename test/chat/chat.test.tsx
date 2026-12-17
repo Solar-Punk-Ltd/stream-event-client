@@ -54,6 +54,9 @@ import {
 import { withThemeChoice } from '../helpers/themeChoice';
 import { shortAddress } from '../../src/shared/components/Address/addressText';
 
+// Swarm ID senders are shown as a build with Swarm ID on shows them. test/chat/swarmIdOffMessages.test.tsx shows them off.
+vi.mock('../../src/config/swarmIdSwitch', () => ({ SWARM_ID_ON: true }));
+
 vi.mock('@solarpunkltd/swarm-chat-js', async (importActual) => {
   const actual = await importActual<typeof import('@solarpunkltd/swarm-chat-js')>();
   const { FakeSwarmChat } = await import('../helpers/fakeSwarmChat');

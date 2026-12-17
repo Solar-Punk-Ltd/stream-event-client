@@ -63,7 +63,8 @@ one worker, with no node and no network:
 
 - `smoke.e2e.ts` replays the recorded Bee answers in `e2e/recorded/viewer.har` and the files beside it.
 - `theme.e2e.ts` switches the theme on that recording.
-- `chatStamp.e2e.ts` sends messages on the viewer's own stamp against a fake Swarm ID site (`fakeSwarmIdSite.ts`),
+- `chatStamp.e2e.ts`, skipped while the build has Swarm ID off (`SWARM_ID_ON` in `src/config/swarmIdSwitch.ts`),
+  sends messages on the viewer's own stamp against a fake Swarm ID site (`fakeSwarmIdSite.ts`),
   through a Bee node and through a fake Weeb3 (`fakeWeeb3.ts`), signing in and changing the stamp through that site's
   button frame.
 - `ladder.e2e.ts`, `connect.e2e.ts` and `weeb3.e2e.ts` run real hls.js against a fake gateway (`ladderGateway.ts`)
