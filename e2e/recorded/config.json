@@ -1,7 +1,7 @@
 {
   "gatewayUrl": "/bee",
   "catalog": {
-    "owner": "ccae33a1c8a5b8408967e0c2f5960377cf6ba213",
+    "owner": "c0b204d83b7be8caa05696fd34ca15888f75d5f3",
     "topic": "recorded-catalog"
   },
   "chat": {
@@ -10,7 +10,7 @@
     "writeUrl": "http://127.0.0.1:4173/bee",
     "gsocResourceId": "1111111111111111111111111111111111111111111111111111111111111111",
     "gsocTopic": "stream-event-client-recording",
-    "feedOwner": "166fd0cc5b3e5d7c1b2bd52186874986e0ffcfd2",
+    "feedOwner": "692a0181886d5b9b2751a8c44ce985a7be95981a",
     "pollIntervalMs": 1000
   }
 }
