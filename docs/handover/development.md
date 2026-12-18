@@ -78,8 +78,10 @@ when `CI` or `PLAYWRIGHT_INSTALL_DEPS` is set. The journeys print their timings 
 
 **The recorder** (`pnpm e2e:record`, `e2e/record.config.ts`, `e2e/record.e2e.ts`) starts a Bee node on a local chain
 through Docker (`e2e/record/`), publishes a stream and a chat, and records the browser's answers into
-`test-results/recorded/`. Nothing it records reaches the tree on its own: the smoke test replays only what is committed
-under `e2e/recorded/`.
+`test-results/recorded/`. The node is alone on its chain, so it has nobody to ask for a chunk it does not hold, and Bee
+2.8.4 and later answer that read 503. A gateway asks its peers and answers 404 when none of them holds the chunk, so the
+recorder hands the page that 404 (`e2e/record/nodeWithPeers.ts`). Nothing it records reaches the tree on its own: the
+smoke test replays only what is committed under `e2e/recorded/`.
 
 **The live proof** (`pnpm proof:weeb3`, `e2e/weeb3-live.config.ts`, `e2e/weeb3Live.proof.ts`) runs the real weeb-3
 package against the public Swarm network, as [weeb-3](../weeb3.md) says. It is opt-in and never part of CI.

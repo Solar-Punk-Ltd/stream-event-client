@@ -11,7 +11,7 @@ import { docker, ownContainerId } from './docker';
  * between them. One node pushes to nobody, so the released Bee program serves here, swapped into fdp-play's funded
  * queen image. That image's tag, 2.6.0, is a version of its own and not the 3.3.0 of the settings.
  */
-const BEE_VERSION = '2.8.3';
+const BEE_VERSION = '2.8.5';
 const FDP_PLAY_TAG = '2.6.0';
 const QUEEN_IMAGE = `fairdatasociety/fdp-play-queen:${FDP_PLAY_TAG}`;
 const CHAIN_IMAGE = 'fairdatasociety/fdp-play-blockchain';
